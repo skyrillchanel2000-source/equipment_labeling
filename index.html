@@ -171,6 +171,23 @@ body.row-sorting,body.row-sorting *{cursor:grabbing!important;user-select:none!i
 .rule-item .ri-cond input{border-color:#c7d2fe}
 .rule-item .ri-cond input.bad{border-color:#d0342c;background:#fdecea}
 .rule-item.new{box-shadow:0 0 0 2px #c7d2fe inset}
+/* Подсказки при вводе условия — как в Excel */
+.rule-sug{position:fixed;z-index:95;background:#fff;border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 10px 24px rgba(15,23,42,.16);max-height:220px;overflow:auto;min-width:220px}
+.rule-sug.hidden{display:none}
+.rule-sug button{display:block;width:100%;text-align:left;padding:5px 9px;border:0;background:none;
+  font:inherit;font-size:12px;cursor:pointer;border-bottom:1px solid #eef2f7}
+.rule-sug button:last-child{border-bottom:0}
+.rule-sug button:hover,.rule-sug button.act{background:#eef4ff}
+.rule-sug button b{font-weight:600}
+.rule-sug button span{color:var(--mut)}
+/* Примеры условий */
+.ex-list{display:flex;flex-direction:column;gap:10px}
+.ex{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fbfcfe}
+.ex b{display:block;margin-bottom:4px}
+.ex code{display:block;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:6px 8px;margin:4px 0;
+  font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ex .hint{margin-top:2px}
 .pp-head{padding:6px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f7f9fc;border-bottom:1px solid #eef2f7}
 /* свой класс, а не .f-menu: closeComboMenus закрывает все .f-menu при клике в окне редактора */
 .part-pick{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:50;max-height:280px;overflow:auto;
@@ -520,16 +537,63 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
         <span class="hint">значений: <b id="rCount">0</b></span>
       </div>
       <div id="rRows" class="rule-rows"></div>
-      <div class="hint">Правила сохраняются на лист-шаблон модели. Условие: значение («80»), позиция по описанию
-        («@Модификация», описание с пробелами — в кавычках) или по номеру («#3»); сравнения «=», «!=»;
-        «&amp;» (и), «|» (или), «!» (не), скобки. Пустое условие — значение применимо всегда,
-        исключение отменяет условие. «Сохранить правила» перезаписывает лист модели целиком —
-        одновременные правки в самой таблице могут потеряться.</div>
+      <div class="hint">Условия как в Excel: <b>И(...;...)</b>, <b>ИЛИ(...;...)</b>, <b>НЕ(...)</b>; внутри —
+        значение («80»), позиция по описанию («@Модификация», с пробелами — в кавычках) или по номеру («#3»);
+        сравнения «=», «!=». Коротко: «&amp;» = И, «|» = ИЛИ, «!» = НЕ. Пустое условие — значение применимо
+        всегда, исключение отменяет условие. «Сохранить правила» перезаписывает лист модели целиком —
+        одновременные правки в самой таблице могут потеряться.
+        <button type="button" class="linkbtn rule-examples">Примеры</button></div>
     </div>
     <div class="modal-foot">
       <span class="hint" id="rSaveInfo"></span>
       <button class="btn primary" id="btnSaveRules">Сохранить правила</button>
       <button class="btn" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Примеры условий -->
+<div class="modal hidden" id="ruleHelpModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Примеры условий</h3>
+      <button class="icon-btn" data-close data-icon="x" data-tip="Закрыть"></button>
+    </div>
+    <div class="modal-body">
+      <div class="hint">Условие проверяется по остальным частям маркировки. Функции как в Excel:
+        <b>И(...;...)</b>, <b>ИЛИ(...;...)</b>, <b>НЕ(...)</b>, аргументы через «;».
+        Коротко: «&amp;» = И, «|» = ИЛИ, «!» = НЕ.</div>
+      <div class="ex-list">
+        <div class="ex"><b>«17» только при Exd или 80, кроме модификации 109</b>
+          <code>И(ИЛИ(Exd;80);НЕ(109))</code>
+          <div class="hint">или: условие «ИЛИ(Exd;80)», исключение «109»</div></div>
+        <div class="ex"><b>«C10» только для модификаций 101 и 201</b>
+          <code>ИЛИ(101;201)</code></div>
+        <div class="ex"><b>Разделитель «, » у «80», когда размер ℓ не указан</b>
+          <code>НЕ(@"Размер от места уплотнения до головки ℓ")</code>
+          <div class="hint">это условие разделителя у варианта «80» с разделителем «, »</div></div>
+        <div class="ex"><b>Разделитель «/» у «80», когда размер ℓ указан</b>
+          <code>@"Размер от места уплотнения до головки ℓ"</code>
+          <div class="hint">второй вариант «80» с разделителем «/»</div></div>
+        <div class="ex"><b>Кабельный ввод «A» только для 101/201 и не для Exd</b>
+          <code>И(ИЛИ(101;201);НЕ(Exd))</code></div>
+        <div class="ex"><b>По номеру позиции листа-шаблона</b>
+          <code>#2=Exd</code>
+          <div class="hint">позиция 2 равна Exd; «#2» без сравнения — позиция заполнена</div></div>
+        <div class="ex"><b>Сразу два условия (пример из переписки)</b>
+          <code>И(@Модификация=109;#13=160)</code>
+          <div class="hint">модификация 109 и позиция 13 равна 160</div></div>
+        <div class="ex"><b>Хотя бы одно из отрицаний (пример из переписки)</b>
+          <code>ИЛИ(!80;!160)</code>
+          <div class="hint">нет 80 или нет 160; «!80» то же, что «НЕ(80)»</div></div>
+        <div class="ex"><b>Условие и исключение</b>
+          <code>условие: ИЛИ(Exd;80)
+исключение: 109</code>
+          <div class="hint">исключение сильнее условия: при 109 значение не применяется</div></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Закрыть</button>
     </div>
   </div>
 </div>
@@ -715,12 +779,16 @@ const charUnit = p => ((p.char||'') + (p.unit ? ' ' + p.unit : '')).trim();
 const partTip  = p => [p.desc||'', charUnit(p)].filter(Boolean).join(' · ') || 'без описания';
 
 // ================= Условия применимости частей и разделителей =================
-// Условие — текст из терминов, объединённых «&» (и), «|» (или), «!» (не) и скобками:
+// Условие пишется как формула Excel:
+//   И(...;...), ИЛИ(...;...), НЕ(...) — аргументы через «;»;
+//   И(@Модификация=109;#13=160), ИЛИ(!80;!160)
+// Термины:
 //   80                       — в маркировке есть часть со значением «80»;
 //   Exd                      — то же для значения «Exd»;
 //   #3 / #3=101 / #3!=101    — позиция №3 листа-шаблона;
 //   @Модификация / @Модификация=109 / @Модификация!=109 — позиция по описанию,
 //     описание с пробелами — в кавычках: @"Монтажная длина L".
+// Короткие записи «&», «|», «!» и слова «и», «или», «не» тоже работают.
 // Пустое условие — часть применима всегда; «исключение» отменяет условие.
 function normRule(v){
   let s=normText(v).toLowerCase().replace(/ё/g,'е');
@@ -738,25 +806,32 @@ function ruleLex(src){
     if (i<s.length) i++;
     return v;
   };
+  // «И», «ИЛИ», «НЕ» перед скобкой — функция Excel, иначе обычный оператор
+  const isFn=(name)=>{
+    let j=i;
+    while(j<s.length && /\s/.test(s[j])) j++;
+    return s[j]==='(' && (name==='и'||name==='или'||name==='не');
+  };
   while(i<s.length){
     const c=s[i];
     if (/\s/.test(c)){ i++; continue; }
-    if (c==='('||c===')'||c==='&'||c==='|'){ out.push({t:c}); i++; continue; }
+    if (c==='('||c===')'||c==='&'||c==='|'||c===';'){ out.push({t:c}); i++; continue; }
     if (c==='!'){ if (s[i+1]==='='){ out.push({t:'!='}); i+=2; } else { out.push({t:'!'}); i++; } continue; }
     if (c==='='){ out.push({t:'='}); i++; continue; }
     if (c==='@'||c==='#'){
       i++;
       let v='';
       if (s[i]==='"'||s[i]==='«') v=quoted();
-      else while(i<s.length && !/[\s()&|!=]/.test(s[i])) v+=s[i++];
+      else while(i<s.length && !/[\s()&|!=;]/.test(s[i])) v+=s[i++];
       out.push({t:c==='@'?'d':'n', v:v});
       continue;
     }
     let v='';
     if (c==='"'||c==='«') v=quoted();
-    else while(i<s.length && !/[\s()&|!=]/.test(s[i])) v+=s[i++];
+    else while(i<s.length && !/[\s()&|!=;]/.test(s[i])) v+=s[i++];
     const low=v.toLowerCase();
-    if (low==='и') out.push({t:'&'});
+    if (isFn(low)) out.push({t:'fn', v: low==='и'?'AND':(low==='или'?'OR':'NOT')});
+    else if (low==='и') out.push({t:'&'});
     else if (low==='или') out.push({t:'|'});
     else if (low==='не') out.push({t:'!'});
     else out.push({t:'v', v:v});
@@ -776,6 +851,7 @@ function ruleEval(expr, rows){
   const sel=t=>t.t==='n'
     ? list.filter(r=>Number(r.pos)===Number(t.v))
     : list.filter(r=>same(r.desc,t.v));
+  const fnName=t=>t.v==='AND'?'И':(t.v==='OR'?'ИЛИ':'НЕ');
   let err=null;
   const fail=m=>{ throw new Error(m); };
   function parseOr(){
@@ -788,9 +864,26 @@ function ruleEval(expr, rows){
     while(peek() && peek().t==='&'){ p++; const b=parseUn(); v=v&&b; }
     return v;
   }
+  function parseFn(t){
+    p++;
+    if (!peek() || peek().t!=='(') fail('после «'+fnName(t)+'» нужна скобка');
+    p++;
+    const args=[];
+    if (peek() && peek().t===')') fail('пустой список аргументов у «'+fnName(t)+'»');
+    args.push(parseOr());
+    while (peek() && peek().t===';'){ p++; args.push(parseOr()); }
+    if (!peek() || peek().t!==')') fail('нет закрывающей скобки у «'+fnName(t)+'»');
+    p++;
+    if (t.v==='NOT'){
+      if (args.length!==1) fail('НЕ принимает одно условие');
+      return !args[0];
+    }
+    return t.v==='AND' ? args.every(Boolean) : args.some(Boolean);
+  }
   function parseUn(){
     const t=peek(); if(!t) fail('неожиданный конец условия');
     if (t.t==='!'){ p++; return !parseUn(); }
+    if (t.t==='fn') return parseFn(t);
     if (t.t==='('){
       p++;
       const v=parseOr();
@@ -861,6 +954,151 @@ function ruleSummary(r){
   if ((r.sepExcl||'').trim()) bits.push('исключение разделителя: '+r.sepExcl.trim());
   return bits.join('; ');
 }
+
+// ================= Подсказки при вводе условия (как в Excel) =================
+// При наборе показываются функции И/ИЛИ/НЕ, позиции модели (@описание, #номер)
+// и значения частей. Стрелки — выбор, Enter/Tab — вставить, Esc — закрыть.
+const RULE_INPUT_SEL='.pr-cond-in,.pr-excl-in,.pr-sepcond,.pr-sepexcl,.ri-cond-in,.ri-excl-in,.ri-sepcond,.ri-sepexcl';
+const ruleSugEl=document.createElement('div');
+ruleSugEl.id='ruleSug'; ruleSugEl.className='rule-sug hidden';
+document.body.appendChild(ruleSugEl);
+function hideRuleSug(){
+  if (!ruleSugEl) return;
+  ruleSugEl.classList.add('hidden');
+  ruleSugEl.innerHTML='';
+  ruleSugEl._input=null; ruleSugEl._items=[]; ruleSugEl._act=0;
+}
+function ruleSugSource(input){
+  const posMap=new Map(), vals=new Set();
+  if (input.closest('#rRows')){
+    (ruleRows||[]).forEach(r=>{
+      const pos=Number(r.pos)||0, d=(r.desc||'').trim();
+      if (pos && !posMap.has(pos)) posMap.set(pos,d);
+      if ((r.part||'').trim()) vals.add(r.part.trim());
+    });
+  } else {
+    (tplGroups||[]).forEach(g=>{
+      const v0=(g.variants||[])[0]||{};
+      const d=String(v0.desc||'').trim();
+      if (g.pos && !posMap.has(g.pos)) posMap.set(g.pos,d);
+      (g.variants||[]).forEach(v=>{ if ((v.part||'').trim()) vals.add(v.part.trim()); });
+    });
+  }
+  return {posMap, vals:[...vals]};
+}
+const ruleToken=s=>/[\s()&|!=;,"]/.test(String(s||'')) ? '"'+s+'"' : String(s||'');
+function ruleSugItems(input){
+  const src=ruleSugSource(input);
+  const items=[
+    {kind:'fn', label:'И(', ins:'И()', alt:'И', hint:'все условия'},
+    {kind:'fn', label:'ИЛИ(', ins:'ИЛИ()', alt:'ИЛИ', hint:'любое условие'},
+    {kind:'fn', label:'НЕ(', ins:'НЕ()', alt:'НЕ', hint:'отрицание'}
+  ];
+  [...src.posMap.keys()].sort((a,b)=>a-b).forEach(pos=>{
+    const d=src.posMap.get(pos);
+    if (d) items.push({kind:'pos', label:'@'+ruleToken(d), ins:'@'+ruleToken(d)+' ', alt:d, hint:'позиция '+pos});
+    items.push({kind:'pos', label:'#'+pos, ins:'#'+pos, alt:String(pos), hint:'позиция '+pos});
+  });
+  src.vals.sort((a,b)=>a.localeCompare(b,'ru',{numeric:true,sensitivity:'base'})).forEach(v=>{
+    items.push({kind:'val', label:ruleToken(v), ins:ruleToken(v)+' ', alt:v, hint:'значение'});
+  });
+  return items;
+}
+// Слово под курсором: от последнего разделителя, с учётом незакрытых кавычек.
+function ruleWordInfo(input){
+  const full=input.value||'';
+  const caret=input.selectionStart==null?full.length:input.selectionStart;
+  const before=full.slice(0,caret);
+  const q=before.lastIndexOf('@"');
+  if (q>=0 && before.indexOf('"', q+2)<0) return {start:q, base:before.slice(q+2)};
+  let start=0;
+  for (let i=before.length-1;i>=0;i--){
+    if (' \t\n(;,&|!'.includes(before[i])){ start=i+1; break; }
+  }
+  const word=before.slice(start);
+  const op=(word.match(/^!+/)||[''])[0];
+  return {start:start+op.length, base:word.slice(op.length)};
+}
+function showRuleSug(input){
+  const info=ruleWordInfo(input), q=info.base.toLowerCase();
+  const items=ruleSugItems(input).filter(it=>{
+    if (!q) return true;
+    return it.label.toLowerCase().startsWith(q) || String(it.alt||'').toLowerCase().startsWith(q);
+  }).slice(0,16);
+  if (!items.length){ hideRuleSug(); return; }
+  ruleSugEl._input=input; ruleSugEl._items=items; ruleSugEl._act=0; ruleSugEl._start=info.start;
+  ruleSugEl.innerHTML=items.map((it,i)=>
+    `<button type="button" data-i="${i}" class="${i===0?'act':''}"><b>${esc(it.label)}</b>${it.hint?' <span>'+esc(it.hint)+'</span>':''}</button>`).join('');
+  ruleSugEl.classList.remove('hidden');
+  const r=input.getBoundingClientRect();
+  const w=Math.max(220, Math.min(380, r.width));
+  ruleSugEl.style.width=w+'px';
+  ruleSugEl.style.left=Math.max(8, Math.min(r.left, window.innerWidth-w-8))+'px';
+  let top=r.bottom+4;
+  const h=ruleSugEl.offsetHeight||200;
+  if (top+h>window.innerHeight-8) top=Math.max(8, r.top-h-4);
+  ruleSugEl.style.top=top+'px';
+}
+function applyRuleSug(input, item){
+  if (!input || !item) return;
+  const caret=input.selectionStart==null?input.value.length:input.selectionStart;
+  const start=(ruleSugEl._start==null?caret:ruleSugEl._start);
+  const ins=item.ins;
+  input.value=input.value.slice(0,start)+ins+input.value.slice(caret);
+  let pos=start+ins.length;
+  if (item.kind==='fn'){
+    const k=ins.indexOf('()');
+    if (k>=0) pos=start+k+1;
+  }
+  input.focus();
+  input.selectionStart=input.selectionEnd=pos;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  hideRuleSug();
+}
+function ruleSugKey(e){
+  if (!ruleSugEl || ruleSugEl.classList.contains('hidden')) return false;
+  if (!e.target.matches || !e.target.matches(RULE_INPUT_SEL)) return false;
+  const items=ruleSugEl._items||[];
+  if (!items.length) return false;
+  if (e.key==='ArrowDown' || e.key==='ArrowUp'){
+    e.preventDefault();
+    ruleSugEl._act=(ruleSugEl._act+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+    [...ruleSugEl.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('act',i===ruleSugEl._act));
+    const b=ruleSugEl.querySelectorAll('button')[ruleSugEl._act];
+    if (b) b.scrollIntoView({block:'nearest'});
+    return true;
+  }
+  if (e.key==='Enter' || e.key==='Tab'){
+    e.preventDefault();
+    applyRuleSug(ruleSugEl._input, items[ruleSugEl._act]||items[0]);
+    return true;
+  }
+  if (e.key==='Escape'){ e.preventDefault(); hideRuleSug(); return true; }
+  return false;
+}
+ruleSugEl.addEventListener('mousedown', e=>{
+  const b=e.target.closest('button');
+  if (!b) return;
+  e.preventDefault();
+  applyRuleSug(ruleSugEl._input, (ruleSugEl._items||[])[+b.dataset.i]);
+});
+document.addEventListener('input', e=>{
+  if (e.target && e.target.matches && e.target.matches(RULE_INPUT_SEL)) showRuleSug(e.target);
+});
+document.addEventListener('keydown', e=>{ ruleSugKey(e); });
+document.addEventListener('focusout', e=>{
+  if (e.target && e.target.matches && e.target.matches(RULE_INPUT_SEL)) setTimeout(hideRuleSug,150);
+});
+document.addEventListener('click', e=>{ if (!e.target.closest('#ruleSug')) hideRuleSug(); });
+window.addEventListener('scroll', hideRuleSug, true);
+// «Примеры» в подсказках открывают окно с образцами условий.
+function openRuleHelp(){
+  const m=$('#ruleHelpModal');
+  if (m) m.classList.remove('hidden');
+}
+document.addEventListener('click', e=>{
+  if (e.target.closest('.rule-examples')){ e.preventDefault(); openRuleHelp(); }
+});
 
 const SEP_CHOICES = [['','(нет)'],['-','дефис «-»'],[' ','пробел'],['/','слэш «/»'],['.','точка «.»'],
   [', ','запятая + пробел «, »'],['. ','точка + пробел «. »'],
@@ -1165,7 +1403,7 @@ function updateCounts(){
 }
 function updateFooter(){
   const bi = document.getElementById('buildInfo');
-  if (bi) bi.textContent = 'v54 · условия применимости частей и разделителей · доп. маркировка: части и копирование по клику · карточек: ' + cards.length + ' · доп.: ' + extras.length + ' · в корзине: ' + deletedCards.length;
+  if (bi) bi.textContent = 'v55 · условия как в Excel (И/ИЛИ/НЕ) · условия частей и разделителей · доп. маркировка: части и копирование по клику · карточек: ' + cards.length + ' · доп.: ' + extras.length + ' · в корзине: ' + deletedCards.length;
 }
 // ================= Непротиворечивая синхронизация =================
 // Локальные операции хранятся, пока таблица их не подтвердит, поэтому
@@ -2534,14 +2772,17 @@ function ruleBoxHTML(r){
       <select class="pr-insert"><option value="">вставить позицию в условие…</option>${ruleTermOptions()}</select>
       <button type="button" class="btn pr-close">Готово</button>
     </div>
-    <div class="hint">Условие: значение («80»), позиция по описанию («@Модификация», с пробелами — в кавычках) или по номеру («#3»);
-      сравнения «=», «!=», объединение «&amp;» (и), «|» (или), «!» (не), скобки. Пусто — часть применима всегда;
-      исключение отменяет условие. Правила попадут на лист модели при сохранении карточки.</div>
+    <div class="hint">Пишите как формулу Excel: <b>И(...;...)</b>, <b>ИЛИ(...;...)</b>, <b>НЕ(...)</b>.
+      Внутри — значение («80»), позиция по описанию («@Модификация», с пробелами — в кавычках)
+      или по номеру («#3»); сравнения «=», «!=». Коротко: «&amp;» = И, «|» = ИЛИ, «!» = НЕ.
+      Пусто — часть применима всегда; исключение отменяет условие. Правила попадут на лист модели
+      при сохранении карточки. <button type="button" class="linkbtn rule-examples">Примеры</button></div>
   </div>`;
 }
 function renderRows(){
   const wrap=$(P.box);
   if (!wrap) return;
+  hideRuleSug();
   wrap.innerHTML=editRows.map((r,i)=>{
     const op=i>0?rowOpen(i):'', cl=rowClose(i);
     return `<div class="part-row" data-ri="${i}">
@@ -3415,6 +3656,7 @@ function rulesLoad(){
   renderRuleRows();
 }
 function renderRuleRows(){
+  hideRuleSug();
   const key=ruleKeyNow(), rows=key?modelRowsFor(key):null;
   const st=$('#rStatus');
   if (st){
@@ -4141,7 +4383,7 @@ function init(){
 init();
 window.__appOK = true;
 </script>
-<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v54</footer>
+<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v55</footer>
 </body>
 </html>
 
