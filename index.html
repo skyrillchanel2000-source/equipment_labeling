@@ -394,7 +394,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
   <div class="modal-box">
     <div class="modal-head">
       <h3 id="editTitle">Новая маркировка</h3>
-      <button class="icon-btn" data-close data-icon="x" data-tip="Закрыть"></button>
+      <button class="icon-btn" id="btnCloseEdit" data-close data-icon="x" data-tip="Закрыть без сохранения"></button>
     </div>
     <div class="modal-body">
       <div id="draftBar" class="draft-bar hidden" data-key="">
@@ -470,7 +470,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
     <div class="modal-foot">
       <span class="draft-info" id="draftInfo"></span>
       <button class="btn primary" id="btnSaveCard">Сохранить</button>
-      <button class="btn" data-close>Отмена</button>
+      <button class="btn" id="btnCancelEdit" data-close>Отмена</button>
     </div>
   </div>
 </div>
@@ -2226,9 +2226,12 @@ function draftLabel(d){
   if (d.id) return 'карточки '+d.id;
   return 'новой маркировки';
 }
-function writeDraft(){
+function writeDraft(saved){
   if (!editorReady || draftSuspended) return;
   const key=draftKeyNow(), map=draftsAll(), d=draftSnapshot();
+  // saved — черновик остаётся после сохранения, когда части не легли на лист модели:
+  // только такой черновик подставляется при открытии карточки сам (см. applyDraftOnOpen)
+  if (saved===true || (map[key] && map[key].saved)) d.saved=true;
   if (draftIsEmpty(d)) delete map[key]; else map[key]=d;
   draftsSave(map);
   renderDraftInfo();
@@ -2515,20 +2518,41 @@ async function saveExtraInner(){
     if (!ok) setBanner('Части доп. маркировки не записались в лист «'+key+'». Проверьте, что развёрнута новая версия скрипта Код.gs.','warn');
   });
 }
-// При открытии редактора: свой черновик подставляется сам, чужой — предлагается.
+// При открытии редактора: черновик, оставшийся после сохранения (части ещё не в листе модели),
+// подставляется сам. Обычный черновик ввода не навязывается — иначе «Отмена» возвращала бы
+// отменённые правки; такой черновик предлагает панель с кнопками «Восстановить»/«Удалить».
 function applyDraftOnOpen(){
   const map=draftsAll(), key=draftKeyNow();
   if (map[key]){
     const d=map[key];
-    if (restoreDraft(d)){
+    if (d.saved===true && restoreDraft(d)){
       draftBarSet('Черновик от '+draftTime(d.ts)+' восстановлен — значения вводить заново не нужно.', '');
+      return;
     }
+    draftBarSet('В буфере есть черновик этой карточки от '+draftTime(d.ts)+'.', key);
     return;
   }
   const list=Object.keys(map).map(k=>({key:k,d:map[k]})).sort((a,b)=>(b.d.ts||0)-(a.d.ts||0));
   if (!list.length){ draftBarSet('', ''); return; }
   const top=list[0];
   draftBarSet('В буфере есть черновик '+draftLabel(top.d)+' от '+draftTime(top.d.ts)+'.', top.key);
+}
+
+// Выход из редактора без сохранения (кнопка «Отмена», крестик, клик по фону):
+// черновик этой карточки удаляем, иначе при следующем открытии вернулись бы отменённые правки.
+// Исключение — черновик, оставшийся после сохранения: в нём значения, которых больше нигде нет,
+// его удаляем только с подтверждением.
+function cancelEdit(){
+  const box=$('#editModal');
+  if (!box || box.classList.contains('hidden')) return;
+  clearTimeout(draftTimer);
+  const key=draftKeyNow(), d=draftsAll()[key];
+  if (d && d.saved===true && !confirm('В черновике этой карточки есть значения, которые ещё не записались '
+      +'в лист модели.\nУдалить черновик и выйти без сохранения?')) return;
+  dropDraft(key);
+  draftBarSet('', '');
+  editorReady=false; draftSuspended=true;
+  box.classList.add('hidden');
 }
 
 function fillEditDatalists(){
@@ -3607,7 +3631,7 @@ async function saveCardInner(){
   // черновик снимаем только когда части реально легли на листы моделей:
   // пока лист не создан, значения остаются в буфере браузера
   draftSuspended=false;
-  writeDraft();
+  writeDraft(true);
   draftSuspended=true;
   $('#editModal').classList.add('hidden');
   (async()=>{
@@ -4317,6 +4341,8 @@ function init(){
       draftBarSet('Черновик восстановлен — значения подставлены в редактор.', '');
     }
   });
+  on('#btnCancelEdit','click',cancelEdit);
+  on('#btnCloseEdit','click',cancelEdit);
   on('#btnDraftDrop','click',()=>{
     dropDraft($('#draftBar').dataset.key||draftKeyNow());
     draftBarSet('Черновик удалён из буфера.', '');
@@ -4360,6 +4386,7 @@ function init(){
       if (e.target!==m || !m._onBackdrop) return;
       const sel=window.getSelection();
       if (sel && !sel.isCollapsed) return;
+      if (m.id==='editModal'){ cancelEdit(); return; }
       m.classList.add('hidden');
     });
   });
@@ -4383,7 +4410,7 @@ function init(){
 init();
 window.__appOK = true;
 </script>
-<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v55</footer>
+<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v56</footer>
 </body>
 </html>
 
