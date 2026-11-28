@@ -102,7 +102,7 @@ legend{font-size:13px;color:var(--mut);padding:0 6px}
 .grid2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 #boxFields{grid-template-columns:1fr 2fr;margin-bottom:10px}
 .parts-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;position:relative}
-.part-row{display:grid;grid-template-columns:24px 20px 30px minmax(140px,1fr) 30px minmax(60px,96px) minmax(120px,1fr) 96px 74px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.part-row{display:grid;grid-template-columns:24px 20px 30px minmax(140px,1fr) 30px minmax(60px,96px) minmax(120px,1fr) 96px 74px 32px 32px;gap:6px;margin-bottom:6px;align-items:center}
 .part-row .idx{color:var(--mut);font-size:12px;text-align:center}
 .part-row input,.part-row select{padding:6px 8px;font-size:13px}
 .part-row .p-part{font-weight:600}
@@ -133,6 +133,44 @@ body.row-sorting,body.row-sorting *{cursor:grabbing!important;user-select:none!i
 .p-opt span{display:block;color:var(--mut);font-size:12px}
 .p-opt.cur{background:#eef4ff}
 .p-opt.cur b::after{content:' ✓';color:#1b6b2f}
+/* Условия применимости: подсветка держится, пока условие не выполнено */
+.part-row .p-pick.bad input,.part-row .p-sep-pick.bad input{border-color:#d0342c;background:#fdecea}
+.part-row .p-pick.warnt input,.part-row .p-sep-pick.warnt input{border-color:#e0b400;background:#fff8e6}
+.p-rule{height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.p-rule:hover{color:var(--acc);border-color:var(--acc)}
+.p-rule.has{border-color:#c7d2fe;color:var(--acc);background:#eef4ff}
+.p-rule.alarm{border-color:#d0342c;color:#b3261e;background:#fdecea}
+.p-rule svg{width:14px;height:14px}
+.p-msg{grid-column:1/-1;display:none;margin:-2px 0 4px;padding:5px 8px;border-radius:6px;font-size:12px;
+  border:1px solid #f0c36d;background:#fff8e6;color:#8a5a00}
+.p-msg.show{display:block}
+.p-msg.err{border-color:#f3b0aa;background:#fdecea;color:#b3261e}
+.p-rule-box{grid-column:1/-1;border:1px solid #c7d2fe;background:#f8faff;border-radius:8px;padding:8px 10px;margin:0 0 6px}
+.p-rule-box.hidden{display:none}
+.p-rule-box .pr-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.p-rule-box label{font-size:11px;color:var(--mut);display:block;margin:0 0 2px}
+.p-rule-box input{width:100%;padding:5px 7px;font-size:12px}
+.p-rule-box .pr-cond{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p-rule-box .pr-cond input{border-color:#c7d2fe}
+.p-rule-box .pr-cond input.bad{border-color:#d0342c;background:#fdecea}
+.p-rule-box .hint{margin-top:6px}
+.p-rule-box .pr-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.p-rule-box .pr-foot select{max-width:230px;padding:4px 6px;font-size:12px}
+.p-opt.bad b{color:#b3261e}
+.p-opt.bad span{color:#b3261e}
+.p-opt .p-cond{display:block;color:#6d28d9;font-size:11px}
+.part.bad{outline:2px solid #d0342c;outline-offset:1px;background:#fdecea}
+/* Окно «Части и условия модели» */
+.rules-toolbar{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.rule-rows{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.rule-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfe}
+.rule-item .ri-grid{display:grid;grid-template-columns:70px 1fr 90px 1fr 110px 80px 32px;gap:6px;align-items:end}
+.rule-item label{font-size:11px;color:var(--mut);display:block;margin:0 0 2px}
+.rule-item input,.rule-item select{width:100%;padding:5px 7px;font-size:12px}
+.rule-item .ri-cond{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
+.rule-item .ri-cond input{border-color:#c7d2fe}
+.rule-item .ri-cond input.bad{border-color:#d0342c;background:#fdecea}
+.rule-item.new{box-shadow:0 0 0 2px #c7d2fe inset}
 .pp-head{padding:6px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f7f9fc;border-bottom:1px solid #eef2f7}
 /* свой класс, а не .f-menu: closeComboMenus закрывает все .f-menu при клике в окне редактора */
 .part-pick{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:50;max-height:280px;overflow:auto;
@@ -199,8 +237,8 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
 
 /* ===== Телефон и планшет ===== */
 @media (max-width:980px){
-  .part-row{grid-template-columns:24px 24px 30px minmax(0,1fr) 30px 38px;
-    grid-template-areas:"idx grip open part close del" "sep sep sep sep unit unit" "desc desc desc char char char";
+  .part-row{grid-template-columns:24px 24px 30px minmax(0,1fr) 30px 34px 34px;
+    grid-template-areas:"idx grip open part close rule del" "sep sep sep sep unit unit unit" "desc desc desc char char char char";
     gap:6px;padding:8px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
   .part-row .idx{grid-area:idx}
   .part-row .p-grip{grid-area:grip;min-height:34px}
@@ -211,10 +249,13 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
   .part-row .p-desc{grid-area:desc}
   .part-row .p-char{grid-area:char}
   .part-row .p-unit{grid-area:unit}
-  .part-row .p-del{grid-area:del;min-width:0;width:38px;height:34px}
+  .part-row .p-rule{grid-area:rule;height:34px}
+  .part-row .p-del{grid-area:del;min-width:0;width:34px;height:34px}
   .part-row .p-brk{height:34px}
   .part-row .p-drop{width:26px}
   .part-row input,.part-row select{padding:8px}
+  .p-rule-box .pr-grid{grid-template-columns:1fr 1fr}
+  .p-rule-box .pr-cond{grid-template-columns:1fr}
   .p-menu{left:0;right:0}
   .cable-block{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .scheme-table{min-width:520px}
@@ -363,6 +404,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
           <a class="linkbtn hidden" id="tplSheetLink" target="_blank" rel="noopener">открыть лист-шаблон</a>
           <button class="icon-btn" id="btnAddPart" data-icon="plus" data-tip="Добавить часть маркировки"></button>
           <button class="icon-btn" id="btnAddExisting" data-icon="list" data-tip="Добавить имеющуюся часть — значение из листа-шаблона"></button>
+          <button type="button" class="icon-btn" id="btnModelRules" data-icon="edit" data-tip="Части и условия модели — правка значений и правил применимости"></button>
           <div id="partPick" class="part-pick hidden"></div>
         </div>
         <div id="tplRows"></div>
@@ -389,6 +431,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
         <div class="parts-toolbar">
           <button type="button" class="icon-btn" id="btnAddPartAdd" data-icon="plus" data-tip="Добавить часть дополнительной маркировки"></button>
           <button type="button" class="icon-btn" id="btnAddExistingAdd" data-icon="list" data-tip="Добавить имеющуюся часть из листа доп. маркировки"></button>
+          <button type="button" class="icon-btn" id="btnModelRulesAdd" data-icon="edit" data-tip="Части и условия модели доп. маркировки"></button>
           <div id="addPick" class="part-pick hidden"></div>
         </div>
         <div id="addRows"></div>
@@ -442,6 +485,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
           <a class="linkbtn hidden" id="xSheetLink" target="_blank" rel="noopener">открыть лист-шаблон</a>
           <button type="button" class="icon-btn" id="btnAddPartX" data-icon="plus" data-tip="Добавить часть маркировки"></button>
           <button type="button" class="icon-btn" id="btnAddExistingX" data-icon="list" data-tip="Добавить имеющуюся часть"></button>
+          <button type="button" class="icon-btn" id="btnModelRulesX" data-icon="edit" data-tip="Части и условия модели"></button>
           <div id="xPick" class="part-pick hidden"></div>
         </div>
         <div id="extraRows"></div>
@@ -452,6 +496,39 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:aut
     </div>
     <div class="modal-foot">
       <button class="btn primary" id="btnSaveExtra">Сохранить</button>
+      <button class="btn" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Части и условия модели: правка значений и правил применимости -->
+<div class="modal hidden" id="rulesModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Части и условия модели</h3>
+      <button class="icon-btn" data-close data-icon="x" data-tip="Закрыть без сохранения"></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2">
+        <label>Производитель<input id="rManufacturer" list="dlManufacturers" autocomplete="off" placeholder="например: Тесей"></label>
+        <label>Модель оборудования<input id="rModel" list="dlModels" autocomplete="off" placeholder="например: ТСПТ"></label>
+      </div>
+      <div class="hint" id="rStatus">—</div>
+      <div class="rules-toolbar">
+        <button type="button" class="icon-btn" id="btnRuleAddValue" data-icon="plus" data-tip="Добавить ещё одно значение в последнюю позицию"></button>
+        <button type="button" class="icon-btn" id="btnRuleAddPos" data-icon="list" data-tip="Добавить новую позицию"></button>
+        <span class="hint">значений: <b id="rCount">0</b></span>
+      </div>
+      <div id="rRows" class="rule-rows"></div>
+      <div class="hint">Правила сохраняются на лист-шаблон модели. Условие: значение («80»), позиция по описанию
+        («@Модификация», описание с пробелами — в кавычках) или по номеру («#3»); сравнения «=», «!=»;
+        «&amp;» (и), «|» (или), «!» (не), скобки. Пустое условие — значение применимо всегда,
+        исключение отменяет условие. «Сохранить правила» перезаписывает лист модели целиком —
+        одновременные правки в самой таблице могут потеряться.</div>
+    </div>
+    <div class="modal-foot">
+      <span class="hint" id="rSaveInfo"></span>
+      <button class="btn primary" id="btnSaveRules">Сохранить правила</button>
       <button class="btn" data-close>Отмена</button>
     </div>
   </div>
@@ -532,7 +609,7 @@ setTimeout(function(){
 // ======================================================================
 // ССЫЛКА НА GOOGLE-ТАБЛИЦУ (Apps Script /exec). Меняется только здесь.
 // ======================================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbyCwRfWL70k7cTF4EiJtlgE2QKtt6x5jgTvCn3EZ64iGBAGmBjxLhhJOgQ8iqGiwJFV/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbypNbEj4ZBQ4hf6Xj58Ikk7XEdOS5ekTC1fPr68_BLE-tClx30sWwWYUU_3poQsPFl_/exec';
 
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -637,6 +714,154 @@ const wireColor = name => { if(!name) return '#555'; const n = name.toLowerCase(
 const charUnit = p => ((p.char||'') + (p.unit ? ' ' + p.unit : '')).trim();
 const partTip  = p => [p.desc||'', charUnit(p)].filter(Boolean).join(' · ') || 'без описания';
 
+// ================= Условия применимости частей и разделителей =================
+// Условие — текст из терминов, объединённых «&» (и), «|» (или), «!» (не) и скобками:
+//   80                       — в маркировке есть часть со значением «80»;
+//   Exd                      — то же для значения «Exd»;
+//   #3 / #3=101 / #3!=101    — позиция №3 листа-шаблона;
+//   @Модификация / @Модификация=109 / @Модификация!=109 — позиция по описанию,
+//     описание с пробелами — в кавычках: @"Монтажная длина L".
+// Пустое условие — часть применима всегда; «исключение» отменяет условие.
+function normRule(v){
+  let s=normText(v).toLowerCase().replace(/ё/g,'е');
+  if (/^[-+]?\d+([.,]\d+)?$/.test(s)) s=s.replace(',','.');
+  return s.replace(/\s+/g,' ');
+}
+function ruleLex(src){
+  const s=String(src||''), out=[];
+  let i=0;
+  const quoted=()=>{
+    const close = s[i]==='"'?'"':(s[i]==='«'?'»':s[i]);
+    i++;
+    let v='';
+    while(i<s.length && s[i]!==close) v+=s[i++];
+    if (i<s.length) i++;
+    return v;
+  };
+  while(i<s.length){
+    const c=s[i];
+    if (/\s/.test(c)){ i++; continue; }
+    if (c==='('||c===')'||c==='&'||c==='|'){ out.push({t:c}); i++; continue; }
+    if (c==='!'){ if (s[i+1]==='='){ out.push({t:'!='}); i+=2; } else { out.push({t:'!'}); i++; } continue; }
+    if (c==='='){ out.push({t:'='}); i++; continue; }
+    if (c==='@'||c==='#'){
+      i++;
+      let v='';
+      if (s[i]==='"'||s[i]==='«') v=quoted();
+      else while(i<s.length && !/[\s()&|!=]/.test(s[i])) v+=s[i++];
+      out.push({t:c==='@'?'d':'n', v:v});
+      continue;
+    }
+    let v='';
+    if (c==='"'||c==='«') v=quoted();
+    else while(i<s.length && !/[\s()&|!=]/.test(s[i])) v+=s[i++];
+    const low=v.toLowerCase();
+    if (low==='и') out.push({t:'&'});
+    else if (low==='или') out.push({t:'|'});
+    else if (low==='не') out.push({t:'!'});
+    else out.push({t:'v', v:v});
+  }
+  return out;
+}
+// Проверка условия по набору частей. Возвращает {empty, ok, err};
+// err — текст ошибки разбора, чтобы в редакторе было видно, что условие не читается.
+function ruleEval(expr, rows){
+  const src=String(expr==null?'':expr).trim();
+  if (!src) return {empty:true, ok:true, err:null};
+  const tk=ruleLex(src), list=(rows||[]).filter(r=>(r.part||'').trim());
+  let p=0;
+  const peek=()=>tk[p];
+  const same=(a,b)=>normRule(a)===normRule(b);
+  const hasVal=v=>list.some(r=>same(r.part,v));
+  const sel=t=>t.t==='n'
+    ? list.filter(r=>Number(r.pos)===Number(t.v))
+    : list.filter(r=>same(r.desc,t.v));
+  let err=null;
+  const fail=m=>{ throw new Error(m); };
+  function parseOr(){
+    let v=parseAnd();
+    while(peek() && peek().t==='|'){ p++; const b=parseAnd(); v=v||b; }
+    return v;
+  }
+  function parseAnd(){
+    let v=parseUn();
+    while(peek() && peek().t==='&'){ p++; const b=parseUn(); v=v&&b; }
+    return v;
+  }
+  function parseUn(){
+    const t=peek(); if(!t) fail('неожиданный конец условия');
+    if (t.t==='!'){ p++; return !parseUn(); }
+    if (t.t==='('){
+      p++;
+      const v=parseOr();
+      if (!peek() || peek().t!==')') fail('нет закрывающей скобки');
+      p++;
+      return v;
+    }
+    return parseTerm();
+  }
+  function parseTerm(){
+    const t=peek(); if(!t) fail('ожидалось значение');
+    if (t.t!=='v' && t.t!=='d' && t.t!=='n') fail('ожидалось значение, а не «'+(t.v||t.t)+'»');
+    p++;
+    const op=(peek() && (peek().t==='='||peek().t==='!=')) ? peek().t : null;
+    if (!op){
+      if (t.t==='d' || t.t==='n') return sel(t).length>0;
+      return hasVal(t.v);
+    }
+    p++;
+    const val=tk[p];
+    if (!val || (val.t!=='v' && val.t!=='d' && val.t!=='n')) fail('после «'+op+'» нужно значение');
+    p++;
+    const text=val.v;
+    if (t.t==='d' || t.t==='n'){
+      const hit=sel(t).some(r=>same(r.part,text));
+      return op==='=' ? hit : (sel(t).length>0 && !hit);
+    }
+    return op==='=' ? hasVal(text) : !hasVal(text);
+  }
+  let ok=false;
+  try{
+    ok=parseOr();
+    if (p<tk.length) fail('лишний текст: «'+String(tk[p].v||tk[p].t)+'»');
+  }catch(e){ err=String((e&&e.message)||e); }
+  return {empty:false, ok:!!ok, err:err};
+}
+// Строка редактора/части карточки: свои и чужие части для проверки условий.
+function ruleOthers(r, rows){ return (rows||[]).filter(x=>x!==r && String(x.part||'').trim()); }
+function hasRules(r){ return !!(r && (r.cond||r.excl||r.sepCond||r.sepExcl)); }
+function ruleState(r, rows){
+  const others=ruleOthers(r, rows);
+  const c=ruleEval(r.cond, others), e=ruleEval(r.excl, others);
+  const sc=ruleEval(r.sepCond, others), se=ruleEval(r.sepExcl, others);
+  const st={partOk:null, sepOk:null, partErr:c.err||e.err, sepErr:sc.err||se.err, partMsg:'', sepMsg:'', rules:hasRules(r)};
+  if (!st.partErr) st.partOk=(c.empty||c.ok) && !(!e.empty && e.ok);
+  if (!st.sepErr) st.sepOk=(sc.empty||sc.ok) && !(!se.empty && se.ok);
+  const part=(r.part||'').trim();
+  if (st.partErr) st.partMsg='Ошибка в условии части: '+st.partErr;
+  else if (st.partOk===false){
+    st.partMsg = (!e.empty && e.ok)
+      ? '«'+part+'» не применяется: сработало исключение «'+String(r.excl||'').trim()+'»'
+      : '«'+part+'» применимо только при условии «'+String(r.cond||'').trim()+'»';
+  }
+  if (st.sepErr) st.sepMsg='Ошибка в условии разделителя: '+st.sepErr;
+  else if (st.sepOk===false){
+    st.sepMsg = (!se.empty && se.ok)
+      ? 'Разделитель '+sepLabel(r.sep)+' не подходит: исключение «'+String(r.sepExcl||'').trim()+'»'
+      : 'Разделитель '+sepLabel(r.sep)+' применим только при условии «'+String(r.sepCond||'').trim()+'»';
+  }
+  return st;
+}
+// Текст правил для подсказки у кнопки «условия».
+function ruleSummary(r){
+  const bits=[];
+  if ((r.cond||'').trim()) bits.push('условие: '+r.cond.trim());
+  if ((r.excl||'').trim()) bits.push('исключение: '+r.excl.trim());
+  if ((r.sepCond||'').trim()) bits.push('условие разделителя: '+r.sepCond.trim());
+  if ((r.sepExcl||'').trim()) bits.push('исключение разделителя: '+r.sepExcl.trim());
+  return bits.join('; ');
+}
+
 const SEP_CHOICES = [['','(нет)'],['-','дефис «-»'],[' ','пробел'],['/','слэш «/»'],['.','точка «.»'],
   [', ','запятая + пробел «, »'],['. ','точка + пробел «. »'],
   ['_','подчёркивание'],['(','скобка «(»'],[')','скобка «)»']];
@@ -656,6 +881,8 @@ const unitChoices = sel => {
 // ================= Состояние =================
 const LS_CARDS='mk_cards_v1', LS_TRASH='mk_trash_v1', LS_SORT='mk_sort_v1', LS_FILTERS='mk_filters_v1', LS_OPS='mk_ops_v1', LS_MODELS='mk_models_v1', LS_EXTRAS='mk_extras_v1', LS_FILTERS_TABS='mk_filters_v2';
 let cards=[], deletedCards=[], extras=[], models={}, modelGids={}, modelsUrl='';
+// Новая версия скрипта отдаёт rules:true и принимает saveModel (правила частей).
+let rulesSupported=false;
 let pendingOps=[];
 try{ pendingOps=JSON.parse(localStorage.getItem(LS_OPS)||'[]'); }catch(e){ pendingOps=[]; }
 if (!Array.isArray(pendingOps)) pendingOps=[];
@@ -784,7 +1011,8 @@ function groupModelRows(rows){
     if (!part) return;
     const pos=Number(r.pos)||0;
     const v={part, pos, sep:(r.sep==null?'':r.sep), desc:(r.desc||'').trim(),
-             char:r.char||'', unit:r.unit||''};
+             char:r.char||'', unit:r.unit||'',
+             cond:r.cond||'', excl:r.excl||'', sepCond:r.sepCond||'', sepExcl:r.sepExcl||''};
     const last=groups[groups.length-1];
     if (last && last.pos===pos) last.variants.push(v);
     else groups.push({pos, desc:v.desc, variants:[v]});
@@ -937,7 +1165,7 @@ function updateCounts(){
 }
 function updateFooter(){
   const bi = document.getElementById('buildInfo');
-  if (bi) bi.textContent = 'v53 · доп. маркировка: части и копирование по клику · таблица частей в карточке · описание по таблицам · карточек: ' + cards.length + ' · доп.: ' + extras.length + ' · в корзине: ' + deletedCards.length;
+  if (bi) bi.textContent = 'v54 · условия применимости частей и разделителей · доп. маркировка: части и копирование по клику · карточек: ' + cards.length + ' · доп.: ' + extras.length + ' · в корзине: ' + deletedCards.length;
 }
 // ================= Непротиворечивая синхронизация =================
 // Локальные операции хранятся, пока таблица их не подтвердит, поэтому
@@ -1145,6 +1373,7 @@ async function loadCards(){
         }
         if (r.gids && typeof r.gids==='object') modelGids=r.gids;
         if (r.url) modelsUrl=r.url;
+        rulesSupported=!!r.rules;
         if (!r.url || !r.gids || !rawExtras){
           msg='Развёрнута старая версия веб-приложения: новые части, правки шаблона и доп. маркировка не сохранятся. Разверните новую версию Код.gs.';
           cls='warn';
@@ -1291,7 +1520,10 @@ function markingBaseHTML(card, attr){
   }
   let html='';
   parts.forEach((p,i)=>{
-    html+=`<span class="part pc${i%8}" ${attr}="${i}" data-tip="${esc(partTip(p))}">${esc(p.part)}</span>`;
+    const st=ruleState(p, parts);
+    const bad=(st.partOk===false||st.partErr)?' bad':'';
+    const tip=partTip(p)+(st.partMsg?' · '+st.partMsg:'');
+    html+=`<span class="part pc${i%8}${bad}" ${attr}="${i}" data-tip="${esc(tip)}">${esc(p.part)}</span>`;
     if (i<parts.length-1) html+=esc(p.sep||'');
     else html+=esc(closeBrackets(p.sep));
   });
@@ -1701,7 +1933,8 @@ function draftKeyNow(){
 }
 function snapshotRows(rows){
   return (rows||[]).map(r=>({part:r.part||'', sep:r.sep||'', desc:r.desc||'',
-                             char:r.char||'', unit:r.unit||'', pos:(r.pos==null?null:r.pos)}));
+                             char:r.char||'', unit:r.unit||'', pos:(r.pos==null?null:r.pos),
+                             cond:r.cond||'', excl:r.excl||'', sepCond:r.sepCond||'', sepExcl:r.sepExcl||''}));
 }
 function addSnapshot(){
   return {
@@ -1809,7 +2042,8 @@ function restoreDraft(d){
   tplGroups=rows&&rows.length?groupModelRows(rows):[];
   const src=(d.rows&&d.rows.length)?d.rows:[blankRow()];
   editRows=src.map(r=>({part:r.part||'', sep:r.sep||'', desc:r.desc||'', char:r.char||'',
-                        unit:r.unit||'', pos:(r.pos==null?null:r.pos)}));
+                        unit:r.unit||'', pos:(r.pos==null?null:r.pos),
+                        cond:r.cond||'', excl:r.excl||'', sepCond:r.sepCond||'', sepExcl:r.sepExcl||''}));
   P.warn='';
   // восстановленные строки — уже рабочая правка: сохранение собирает маркировку из них
   editOrig='__draft__'; editOrigMarking=''; tplParsedOk=true;
@@ -1834,7 +2068,8 @@ function restoreAdd(a){
   tplGroups=rows&&rows.length?groupModelRows(rows):[];
   const src=(a.rows&&a.rows.length)?a.rows:[blankRow()];
   editRows=src.map(r=>({part:r.part||'', sep:r.sep||'', desc:r.desc||'', char:r.char||'',
-                        unit:r.unit||'', pos:(r.pos==null?null:r.pos)}));
+                        unit:r.unit||'', pos:(r.pos==null?null:r.pos),
+                        cond:r.cond||'', excl:r.excl||'', sepCond:r.sepCond||'', sepExcl:r.sepExcl||''}));
   P.warn='';
   renderTemplate();
   renderRows();
@@ -2128,7 +2363,8 @@ function modelRowsFor(key){
   const hit=Object.keys(models).find(k=>k.toLowerCase()===low);
   return hit?models[hit]:null;
 }
-function blankRow(){ return {part:'', sep:'-', desc:'', char:'', unit:'', pos:null}; }
+function blankRow(){ return {part:'', sep:'-', desc:'', char:'', unit:'', pos:null,
+  cond:'', excl:'', sepCond:'', sepExcl:''}; }
 // Скобки стоят вплотную к значению части, поэтому в разделителе они лежат
 // с краю: «(» — в конце разделителя предыдущей строки, «)» — в начале своего.
 const openBrackets  = s => (String(s==null?'':s).match(/\(+$/)||[''])[0];
@@ -2223,15 +2459,18 @@ function rowsFromTemplate(key, marking){
     const hasMark=!!String(marking||'').trim();
     const list=tplGroups.map((g,i)=>{
       const v=(take&&take[i])||(!hasMark?g.variants[0]:null)||null;
-      return v?{part:v.part, sep:v.sep||'', desc:v.desc||'', char:v.char||'', unit:v.unit||'', pos:g.pos}
+      return v?{part:v.part, sep:v.sep||'', desc:v.desc||'', char:v.char||'', unit:v.unit||'', pos:g.pos,
+                cond:v.cond||'', excl:v.excl||'', sepCond:v.sepCond||'', sepExcl:v.sepExcl||''}
               :Object.assign(blankRow(), {pos:g.pos});
     });
     // часть перед началом шаблона: у строки нет позиции, при сохранении
     // она добавится в лист как новая позиция
-    if (pre) list.unshift({part:pre.part, sep:pre.sep, desc:'', char:'', unit:'', pos:null});
+    if (pre) list.unshift({part:pre.part, sep:pre.sep, desc:'', char:'', unit:'', pos:null,
+                           cond:'', excl:'', sepCond:'', sepExcl:''});
     return list;
   }
-  if (marking) return [{part:marking, sep:'', desc:'', char:'', unit:'', pos:null}];
+  if (marking) return [{part:marking, sep:'', desc:'', char:'', unit:'', pos:null,
+                        cond:'', excl:'', sepCond:'', sepExcl:''}];
   return [blankRow()];
 }
 function renderTemplate(){
@@ -2256,6 +2495,49 @@ function renderTemplate(){
     link.classList.toggle('hidden', !href);
     if (href) link.href=href;
   }
+}
+// Раскрытые панели «условия» — состояние строки, а не DOM: после перерисовки
+// панель остаётся открытой.
+const ruleOpenRows=new WeakSet();
+let ruleFocusEl=null;
+document.addEventListener('focusin', e=>{
+  const t=e.target;
+  if (t && t.matches && t.matches('.pr-cond-in,.pr-excl-in,.pr-sepcond,.pr-sepexcl')) ruleFocusEl=t;
+});
+// Термин для быстрой вставки в условие: позиция по номеру или по описанию.
+function ruleTermOptions(){
+  if (!tplGroups.length) return '';
+  return tplGroups.map(g=>{
+    const v=(g.variants||[])[0]||{};
+    const desc=(v.desc||'').trim();
+    const token=desc?('@'+(/[\s()&|!=]/.test(desc)?'"'+desc+'"':desc)):('#'+g.pos);
+    return `<option value="${esc(token)}">${esc(g.pos+' · '+(desc||v.part||''))}${desc?' — '+esc(token):''}</option>`;
+  }).join('');
+}
+function ruleBoxHTML(r){
+  const open=ruleOpenRows.has(r);
+  return `<div class="p-rule-box${open?'':' hidden'}">
+    <div class="pr-grid">
+      <label>Часть<input class="pr-part" autocomplete="off" value="${esc(r.part||'')}"></label>
+      <label>Разделитель<input class="pr-sep" autocomplete="off" value="${esc(r.sep||'')}"></label>
+      <label>Описание<input class="pr-desc" autocomplete="off" value="${esc(r.desc||'')}"></label>
+      <label>Характеристика<input class="pr-char" autocomplete="off" value="${esc(r.char||'')}"></label>
+      <label>Единицы<select class="pr-unit">${unitChoices(r.unit)}</select></label>
+    </div>
+    <div class="pr-cond">
+      <label>Условие части<input class="pr-cond-in" autocomplete="off" placeholder="например: Exd | 80" value="${esc(r.cond||'')}"></label>
+      <label>Исключение<input class="pr-excl-in" autocomplete="off" placeholder="например: 109" value="${esc(r.excl||'')}"></label>
+      <label>Условие разделителя<input class="pr-sepcond" autocomplete="off" placeholder="например: !@…" value="${esc(r.sepCond||'')}"></label>
+      <label>Исключение разделителя<input class="pr-sepexcl" autocomplete="off" placeholder="пусто — разделитель без правил" value="${esc(r.sepExcl||'')}"></label>
+    </div>
+    <div class="pr-foot">
+      <select class="pr-insert"><option value="">вставить позицию в условие…</option>${ruleTermOptions()}</select>
+      <button type="button" class="btn pr-close">Готово</button>
+    </div>
+    <div class="hint">Условие: значение («80»), позиция по описанию («@Модификация», с пробелами — в кавычках) или по номеру («#3»);
+      сравнения «=», «!=», объединение «&amp;» (и), «|» (или), «!» (не), скобки. Пусто — часть применима всегда;
+      исключение отменяет условие. Правила попадут на лист модели при сохранении карточки.</div>
+  </div>`;
 }
 function renderRows(){
   const wrap=$(P.box);
@@ -2283,7 +2565,10 @@ function renderRows(){
       <input class="p-desc" value="${esc(r.desc||'')}" placeholder="описание части">
       <input class="p-char" value="${esc(r.char||'')}" placeholder="характеристика">
       <select class="p-unit" title="Единицы измерения">${unitChoices(r.unit)}</select>
+      <button type="button" class="p-rule${hasRules(r)?' has':''}" data-tip="Условия части и разделителя">${icon('edit')}</button>
       <button class="icon-btn danger p-del" data-tip="Удалить часть">${icon('trash')}</button>
+      <div class="p-msg"></div>
+      ${ruleBoxHTML(r)}
     </div>`; }).join('');
   // строка DOM помнит свой объект данных: после перетаскивания порядок берётся из DOM
   [...wrap.querySelectorAll('.part-row')].forEach((el,i)=>{ el._row=editRows[i]; });
@@ -2304,17 +2589,64 @@ function assembleList(rows){
 }
 function assembleRows(){ return assembleList(P.rows); }
 function refreshPreview(){
-  const seq=rowsWithPart();
+  const seq=rowsWithPart(), all=P.rows;
   let html='';
   seq.forEach((r,k)=>{
-    html+=`<span class="part pc${k%8}" data-tip="${esc(partTip(r))}">${esc(r.part.trim())}</span>`;
+    const st=ruleState(r, all);
+    const bad=(st.partOk===false||st.partErr)?' bad':'';
+    const tip=partTip(r)+(st.partMsg?' · '+st.partMsg:'');
+    html+=`<span class="part pc${k%8}${bad}" data-tip="${esc(tip)}">${esc(r.part.trim())}</span>`;
     if (k<seq.length-1) html+=esc(r.sep||'');
     else html+=esc(closeBrackets(r.sep));
   });
   const prev=$(P.preview);
   if (prev) prev.innerHTML=html||'<i>пусто</i>';
+  refreshRowStates();
   if (P===PCTX.main) renderDupNote();
   refreshAddTotal();
+}
+// Подсветка строк редактора: пока условие не выполнено, поле остаётся красным,
+// а под строкой висит объяснение. Ничего не перерисовывается — фокус не теряется.
+function refreshRowStates(){
+  const wrap=$(P.box); if (!wrap) return;
+  const rows=P.rows;
+  wrap.querySelectorAll('.part-row').forEach(el=>{
+    const r=el._row; if (!r) return;
+    const st=ruleState(r, rows);
+    const pick=el.querySelector('.p-pick:not(.p-sep-pick)');
+    const sepBox=el.querySelector('.p-sep-pick');
+    if (pick){
+      pick.classList.toggle('bad', st.partOk===false);
+      pick.classList.toggle('warnt', !!st.partErr);
+    }
+    if (sepBox){
+      sepBox.classList.toggle('bad', st.sepOk===false);
+      sepBox.classList.toggle('warnt', !!st.sepErr);
+    }
+    const btn=el.querySelector('.p-rule');
+    if (btn){
+      btn.classList.toggle('has', st.rules);
+      btn.classList.toggle('alarm', !!(st.partErr||st.sepErr||st.partOk===false||st.sepOk===false));
+      const sum=ruleSummary(r);
+      btn.setAttribute('data-tip', (sum?'Правила — '+sum+' · ':'')+'Изменить условия и часть');
+    }
+    const box=el.querySelector('.p-rule-box');
+    if (box){
+      const ci=box.querySelector('.pr-cond-in'), ei=box.querySelector('.pr-excl-in');
+      const si=box.querySelector('.pr-sepcond'), xi=box.querySelector('.pr-sepexcl');
+      if (ci) ci.classList.toggle('bad', !!st.partErr);
+      if (ei) ei.classList.toggle('bad', !!st.partErr);
+      if (si) si.classList.toggle('bad', !!st.sepErr);
+      if (xi) xi.classList.toggle('bad', !!st.sepErr);
+    }
+    const msg=el.querySelector('.p-msg');
+    if (msg){
+      const text=[st.partMsg, st.sepMsg].filter(Boolean).join(' · ');
+      msg.textContent=text;
+      msg.classList.toggle('show', !!text);
+      msg.classList.toggle('err', !!(st.partErr||st.partOk===false||st.sepErr||st.sepOk===false));
+    }
+  });
 }
 function refreshAddTotal(){
   const el=$('#addTotal'); if (!el) return;
@@ -2338,11 +2670,54 @@ function renderDupNote(){
        <button type="button" class="btn" id="btnOpenDup" data-id="${esc(dup.id)}">Открыть карточку</button>`
     : '';
 }
+// Вставить термин из списка в последнее условие, с которым работали.
+function insertRuleTerm(sel){
+  const row=sel.closest('.part-row'); if (!row) return;
+  const token=sel.value;
+  sel.value='';
+  if (!token) return;
+  const box=row.querySelector('.p-rule-box'); if (!box) return;
+  let inp=(ruleFocusEl && box.contains(ruleFocusEl))?ruleFocusEl:null;
+  if (!inp) inp=box.querySelector('.pr-cond-in');
+  if (!inp) return;
+  const a=inp.selectionStart==null?inp.value.length:inp.selectionStart;
+  const b=inp.selectionEnd==null?a:inp.selectionEnd;
+  const before=inp.value.slice(0,a), after=inp.value.slice(b);
+  const head=(before && !/[\s(]$/.test(before))?' ':'';
+  const text=head+token+' ';
+  inp.value=before+text+after;
+  inp.focus();
+  inp.selectionStart=inp.selectionEnd=a+text.length;
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+}
 function rowInput(e){
   const row=e.target.closest('.part-row'); if(!row) return;
   partsCtxOf(e.target);
   const i=+row.dataset.ri, r=editRows[i]; if(!r) return;
   const t=e.target;
+  if (t.classList.contains('pr-insert')){
+    if (e.type==='change') insertRuleTerm(t);
+    return;
+  }
+  // поля раскрытой панели «условия»: правим ту же строку и зеркалим в строку
+  if (t.classList.contains('pr-part') || t.classList.contains('pr-sep') || t.classList.contains('pr-desc')
+      || t.classList.contains('pr-char') || t.classList.contains('pr-unit')){
+    const map={'pr-part':'part','pr-sep':'sep','pr-desc':'desc','pr-char':'char','pr-unit':'unit'};
+    const f=map[[...t.classList].find(c=>map[c])];
+    r[f]=t.value;
+    const mirror=row.querySelector(f==='part'?'.p-part':f==='sep'?'.p-sep':f==='desc'?'.p-desc':f==='char'?'.p-char':'.p-unit');
+    if (mirror) mirror.value=t.value;
+    refreshPreview();
+    return;
+  }
+  if (t.classList.contains('pr-cond-in') || t.classList.contains('pr-excl-in')
+      || t.classList.contains('pr-sepcond') || t.classList.contains('pr-sepexcl')){
+    const f={'pr-cond-in':'cond','pr-excl-in':'excl','pr-sepcond':'sepCond','pr-sepexcl':'sepExcl'}
+      [[...t.classList].find(c=>/^pr-(cond-in|excl-in|sepcond|sepexcl)$/.test(c))];
+    r[f]=t.value;
+    refreshPreview();
+    return;
+  }
   if (t.classList.contains('p-part')){
     const old=(r.part||'').trim();
     const nv=t.value.trim();
@@ -2352,6 +2727,8 @@ function rowInput(e){
       r.char=nv;
       const ch=row.querySelector('.p-char');
       if (ch) ch.value=nv;
+      const pc=row.querySelector('.pr-char');
+      if (pc) pc.value=nv;
     }
     if (e.type==='input' && partVariantsFor(r).length){
       openPartMenu(t, false);
@@ -2363,6 +2740,7 @@ function rowInput(e){
       const v=g?g.variants.find(x=>x.part===t.value.trim()):null;
       if (v){
         r.sep=v.sep||''; r.desc=v.desc||''; r.char=v.char||''; r.unit=v.unit||'';
+        r.cond=v.cond||''; r.excl=v.excl||''; r.sepCond=v.sepCond||''; r.sepExcl=v.sepExcl||'';
         normalizeTail();
         renderRows();
         return;
@@ -2397,15 +2775,26 @@ function openPartMenu(input, showAll){
   const cnt={};
   all.forEach(v=>{ const k=(v.part||'').trim(); cnt[k]=(cnt[k]||0)+1; });
   const curPart=(r.part||'').trim(), curSep=normSep(r.sep);
+  // условия проверяются по остальным частям строки: вариант, который не подходит
+  // к текущей маркировке, сразу видно в списке
+  const ctx=P.rows.filter(x=>x!==r);
   menu.innerHTML=list.length
     ? list.map(v=>{
         const k=(v.part||'').trim();
         const bits=[];
         if (cnt[k]>1) bits.push('разделитель '+sepLabel(v.sep));
         if (v.desc) bits.push(v.desc);
+        const probe={part:v.part, pos:r.pos, cond:v.cond||'', excl:v.excl||'',
+                     sepCond:v.sepCond||'', sepExcl:v.sepExcl||''};
+        const st=ruleState(probe, ctx);
+        const bad=(st.partOk===false||st.sepOk===false||st.partErr||st.sepErr)?' bad':'';
         const cur=(k===curPart && normSep(v.sep)===curSep) ? ' cur' : '';
-        return `<button type="button" class="p-opt${cur}" data-part="${esc(v.part)}" data-sep="${esc(v.sep||'')}"><b>${esc(v.part)}</b>`
-          +(bits.length?'<span>'+esc(bits.join(' · '))+'</span>':'')+'</button>';
+        const why=[st.partMsg, st.sepMsg].filter(Boolean).join(' · ');
+        const rule=ruleSummary(v);
+        return `<button type="button" class="p-opt${cur}${bad}" data-part="${esc(v.part)}" data-sep="${esc(v.sep||'')}"><b>${esc(v.part)}</b>`
+          +(bits.length?'<span>'+esc(bits.join(' · '))+'</span>':'')
+          +(rule?'<span class="p-cond">'+esc(rule)+'</span>':'')
+          +(why?'<span>⚠ '+esc(why)+'</span>':'')+'</button>';
       }).join('')
     : '<div class="p-empty">'+(all.length?'Таких значений нет — впишите своё':'В шаблоне нет значений — впишите своё')+'</div>';
   menu.classList.remove('hidden');
@@ -2428,6 +2817,7 @@ function pickPart(btn){
     || partVariantsFor(r).find(x=>x.part===btn.dataset.part);
   if (!v) return;
   r.part=v.part; r.sep=v.sep||''; r.desc=v.desc||''; r.char=v.char||''; r.unit=v.unit||'';
+  r.cond=v.cond||''; r.excl=v.excl||''; r.sepCond=v.sepCond||''; r.sepExcl=v.sepExcl||'';
   normalizeTail();
   renderRows();
 }
@@ -2606,6 +2996,22 @@ function rowClick(e){
     if (r){ r.sep=e.target.closest('.p-sep-opt').dataset.v||''; renderRows(); }
     return;
   }
+  if (e.target.closest('.p-rule')){
+    const box=row.querySelector('.p-rule-box');
+    const r=editRows[i];
+    if (box && r){
+      const willOpen=box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (willOpen) ruleOpenRows.add(r); else ruleOpenRows.delete(r);
+      if (willOpen){ const inp=box.querySelector('.pr-cond-in'); if (inp) inp.focus(); }
+    }
+    return;
+  }
+  if (e.target.closest('.pr-close')){
+    const box=row.querySelector('.p-rule-box'), r=editRows[i];
+    if (box && r){ box.classList.add('hidden'); ruleOpenRows.delete(r); }
+    return;
+  }
   if (e.target.closest('.p-del')){
     editRows.splice(i,1);
     if (!editRows.length) editRows.push(blankRow());
@@ -2676,7 +3082,8 @@ function openPartPick(){
     if (!free.length) return;
     html+='<div class="pp-head">Позиция '+g.pos+'</div>';
     free.forEach(v=>{
-      pickList.push({pos:g.pos, part:v.part||'', sep:v.sep||'', desc:v.desc||'', char:v.char||'', unit:v.unit||''});
+      pickList.push({pos:g.pos, part:v.part||'', sep:v.sep||'', desc:v.desc||'', char:v.char||'', unit:v.unit||'',
+        cond:v.cond||'', excl:v.excl||'', sepCond:v.sepCond||'', sepExcl:v.sepExcl||''});
       const meta=[v.desc||'', 'разделитель '+sepLabel(v.sep)].filter(Boolean).join(' · ');
       html+='<button type="button" class="p-opt pp-opt" data-i="'+(pickList.length-1)+'"><b>'+esc(v.part)
         +'</b><span>'+esc(meta)+'</span></button>';
@@ -2693,11 +3100,13 @@ function addExistingPart(v){
   const empty=editRows.find(r=>!(r.part||'').trim() && r.pos!=null && Number(r.pos)===Number(v.pos));
   if (empty){
     empty.part=v.part; empty.sep=v.sep; empty.desc=v.desc; empty.char=v.char; empty.unit=v.unit;
+    empty.cond=v.cond||''; empty.excl=v.excl||''; empty.sepCond=v.sepCond||''; empty.sepExcl=v.sepExcl||'';
     normalizeTail(prevLast);
     renderRows();
     return;
   }
-  const row={part:v.part, sep:v.sep, desc:v.desc, char:v.char, unit:v.unit, pos:v.pos};
+  const row={part:v.part, sep:v.sep, desc:v.desc, char:v.char, unit:v.unit, pos:v.pos,
+    cond:v.cond||'', excl:v.excl||'', sepCond:v.sepCond||'', sepExcl:v.sepExcl||''};
   // строка встаёт по порядку позиций шаблона, чтобы не перетаскивать её потом
   let at=editRows.length;
   for (let i=editRows.length-1;i>=0;i--){
@@ -2759,6 +3168,8 @@ function templateJobs(rows, key){
     const isTail=i===seq.length-1;
     const sep=isTail?closeBrackets(r.sep):(r.sep||'');
     const desc=r.desc||'', char=r.char||'', unit=r.unit||'';
+    const cond=r.cond||'', excl=r.excl||'', sepCond=r.sepCond||'', sepExcl=r.sepExcl||'';
+    const condSame=(a,b)=>normText(a||'')===normText(b||'');
     const sepSame=(a,b)=>isTail?closeBrackets(a)===closeBrackets(b):sepAlias(a)===sepAlias(b);
     const same=v=>(v.part||'').trim()===part && sepSame(v.sep,sep);
     let idx=-1;
@@ -2774,9 +3185,10 @@ function templateJobs(rows, key){
       const pos=cur<groups.length?groups[cur].pos
         :((groups.length?groups[groups.length-1].pos:0)+1);
       jobs.push({action:'insertPos', model:key, pos:pos, part:part, sep:sep,
-                 desc:desc, char:char, unit:unit});
+                 desc:desc, char:char, unit:unit, cond:cond, excl:excl, sepCond:sepCond, sepExcl:sepExcl});
       for (let k=cur;k<groups.length;k++) groups[k].pos++;
-      groups.splice(cur,0,{pos:pos, variants:[{part:part, sep:sep, desc:desc, char:char, unit:unit}]});
+      groups.splice(cur,0,{pos:pos, variants:[{part:part, sep:sep, desc:desc, char:char, unit:unit,
+        cond:cond, excl:excl, sepCond:sepCond, sepExcl:sepExcl}]});
       // строка теперь стоит на своей позиции: повторная сверка не вставит её снова
       r.pos=pos;
       cur++;
@@ -2785,21 +3197,27 @@ function templateJobs(rows, key){
     const g=groups[idx];
     let hit=g.variants.find(same);
     if (!hit){
-      // Значение на позиции уже есть — значит меняют описание/характеристику/разделитель.
-      // Правим существующую строку листа, а не заводим дубль.
+      // Значение на позиции уже есть — значит меняют описание/характеристику/разделитель
+      // или условия. Правим существующую строку листа, а не заводим дубль.
       const twins=g.variants.filter(v=>(v.part||'').trim()===part);
       hit = twins.length===1 ? twins[0]
-        : (twins.find(v=>(v.desc||'')===desc && (v.char||'')===char && (v.unit||'')===unit) || null);
+        : (twins.find(v=>(v.desc||'')===desc && (v.char||'')===char && (v.unit||'')===unit
+             && condSame(v.cond,cond) && condSame(v.excl,excl)
+             && condSame(v.sepCond,sepCond) && condSame(v.sepExcl,sepExcl)) || null);
     }
     if (!hit){
       jobs.push({action:'addVariant', model:key, pos:g.pos, part:part, sep:sep,
-                 desc:desc, char:char, unit:unit});
-      g.variants.push({part:part, sep:sep, desc:desc, char:char, unit:unit});
+                 desc:desc, char:char, unit:unit, cond:cond, excl:excl, sepCond:sepCond, sepExcl:sepExcl});
+      g.variants.push({part:part, sep:sep, desc:desc, char:char, unit:unit,
+        cond:cond, excl:excl, sepCond:sepCond, sepExcl:sepExcl});
     } else if ((hit.desc||'')!==desc || (hit.char||'')!==char || (hit.unit||'')!==unit ||
-               !sepSame(hit.sep, sep)){
+               !sepSame(hit.sep, sep) || !condSame(hit.cond,cond) || !condSame(hit.excl,excl) ||
+               !condSame(hit.sepCond,sepCond) || !condSame(hit.sepExcl,sepExcl)){
       jobs.push({action:'updateVariant', model:key, pos:g.pos, part:part, oldSep:hit.sep,
-                 sep:sep, desc:desc, char:char, unit:unit});
+                 sep:sep, desc:desc, char:char, unit:unit,
+                 cond:cond, excl:excl, sepCond:sepCond, sepExcl:sepExcl});
       hit.sep=sep; hit.desc=desc; hit.char=char; hit.unit=unit;
+      hit.cond=cond; hit.excl=excl; hit.sepCond=sepCond; hit.sepExcl=sepExcl;
     }
     if (r.pos==null) r.pos=g.pos;
     cur=idx+1;
@@ -2962,6 +3380,164 @@ async function saveCardInner(){
     setBanner('Значения сохранены в буфере браузера: лист «'+fail+'» ещё не создан в Google. '
       +'Откройте карточку позже — введённое подставится само, заново набирать не нужно.','warn');
   });
+}
+
+// ================= Части и условия модели =================
+// Окно правит лист-шаблон целиком: значения, описания и правила применимости.
+// Сохранение — одно действие saveModel (перезапись листа модели).
+let ruleRows=[], ruleBusy=false;
+function ruleKeyNow(){
+  return (($('#rManufacturer').value||'')+' '+($('#rModel').value||'')).replace(/\s+/g,' ').trim();
+}
+function ruleRowBlank(pos){
+  return {pos:pos||1, part:'', sep:'-', desc:'', char:'', unit:'',
+          cond:'', excl:'', sepCond:'', sepExcl:''};
+}
+function ruleClone(r){
+  return {pos:Number(r.pos)||0, part:r.part||'', sep:(r.sep==null?'':r.sep),
+          desc:r.desc||'', char:r.char||'', unit:r.unit||'',
+          cond:r.cond||'', excl:r.excl||'', sepCond:r.sepCond||'', sepExcl:r.sepExcl||''};
+}
+function openRules(from){
+  const pick = from==='extra' ? [$('#xManufacturer'),$('#xModel')]
+             : from==='add'   ? [$('#eAddManufacturer'),$('#eAddModel')]
+             : [$('#eManufacturer'),$('#eModel')];
+  $('#rManufacturer').value=pick[0]?pick[0].value:'';
+  $('#rModel').value=pick[1]?pick[1].value:'';
+  $('#rSaveInfo').textContent='';
+  rulesLoad();
+  $('#rulesModal').classList.remove('hidden');
+}
+function rulesLoad(){
+  const key=ruleKeyNow();
+  const rows=key?modelRowsFor(key):null;
+  ruleRows=(rows&&rows.length)?rows.map(ruleClone):[ruleRowBlank(1)];
+  renderRuleRows();
+}
+function renderRuleRows(){
+  const key=ruleKeyNow(), rows=key?modelRowsFor(key):null;
+  const st=$('#rStatus');
+  if (st){
+    st.className='hint';
+    st.textContent = !key
+      ? 'Укажите производителя и модель — значения и правила берутся из листа-шаблона.'
+      : (rows&&rows.length
+          ? 'Лист «'+key+'»: позиций '+new Set(rows.map(r=>Number(r.pos)||0)).size+', значений '+rows.length+'.'
+          : 'Листа «'+key+'» пока нет — он создастся при сохранении.');
+  }
+  const box=$('#rRows'); if (!box) return;
+  box.innerHTML=ruleRows.map((r,i)=>{
+    const errC=ruleEval(r.cond,[]).err, errE=ruleEval(r.excl,[]).err;
+    const errSc=ruleEval(r.sepCond,[]).err, errSe=ruleEval(r.sepExcl,[]).err;
+    return `<div class="rule-item" data-ri="${i}">
+      <div class="ri-grid">
+        <label>Позиция<input class="ri-pos" type="number" min="1" step="1" value="${esc(r.pos||1)}"></label>
+        <label>Часть<input class="ri-part" autocomplete="off" value="${esc(r.part||'')}" placeholder="значение в маркировке"></label>
+        <label>Разделитель<input class="ri-sep" autocomplete="off" value="${esc(r.sep||'')}" placeholder="например: «, »"></label>
+        <label>Описание<input class="ri-desc" autocomplete="off" value="${esc(r.desc||'')}"></label>
+        <label>Характеристика<input class="ri-char" autocomplete="off" value="${esc(r.char||'')}"></label>
+        <label>Единицы<select class="ri-unit">${unitChoices(r.unit)}</select></label>
+        <button type="button" class="icon-btn danger ri-del" data-tip="Удалить значение">${icon('trash')}</button>
+      </div>
+      <div class="ri-cond">
+        <label>Условие части<input class="ri-cond-in${errC?' bad':''}" autocomplete="off" value="${esc(r.cond||'')}" placeholder="например: Exd | 80"></label>
+        <label>Исключение<input class="ri-excl-in${errE?' bad':''}" autocomplete="off" value="${esc(r.excl||'')}" placeholder="например: 109"></label>
+        <label>Условие разделителя<input class="ri-sepcond${errSc?' bad':''}" autocomplete="off" value="${esc(r.sepCond||'')}" placeholder="пусто — без правил"></label>
+        <label>Исключение разделителя<input class="ri-sepexcl${errSe?' bad':''}" autocomplete="off" value="${esc(r.sepExcl||'')}" placeholder="пусто — без правил"></label>
+      </div>
+    </div>`;
+  }).join('');
+  const cnt=$('#rCount'); if (cnt) cnt.textContent=ruleRows.length;
+  const info=$('#rSaveInfo'); if (info && !ruleBusy) info.textContent='';
+}
+function ruleInput(e){
+  const item=e.target.closest('.rule-item'); if (!item) return;
+  const r=ruleRows[+item.dataset.ri]; if (!r) return;
+  const t=e.target;
+  const map={'ri-pos':'pos','ri-part':'part','ri-sep':'sep','ri-desc':'desc','ri-char':'char',
+    'ri-unit':'unit','ri-cond-in':'cond','ri-excl-in':'excl','ri-sepcond':'sepCond','ri-sepexcl':'sepExcl'};
+  const cls=[...t.classList].find(c=>map[c]);
+  if (!cls) return;
+  r[map[cls]]= (cls==='ri-pos') ? (Number(t.value)||0) : t.value;
+  if (/^ri-(cond-in|excl-in|sepcond|sepexcl)$/.test(cls)) t.classList.toggle('bad', !!ruleEval(t.value,[]).err);
+}
+function ruleAddRow(newPos){
+  const max=ruleRows.reduce((m,r)=>Math.max(m, Number(r.pos)||0), 0);
+  ruleRows.push(ruleRowBlank(newPos ? max+1 : Math.max(max,1)));
+  renderRuleRows();
+  const items=$$('#rRows .rule-item');
+  const last=items[items.length-1];
+  if (last){
+    last.classList.add('new');
+    last.scrollIntoView({block:'nearest'});
+    const inp=last.querySelector('.ri-part'); if (inp) inp.focus();
+  }
+}
+function ruleDelete(i){
+  ruleRows.splice(i,1);
+  if (!ruleRows.length) ruleRows=[ruleRowBlank(1)];
+  renderRuleRows();
+}
+function rulesMatch(key, rows){
+  const srv=modelRowsFor(key);
+  if (!Array.isArray(srv) || srv.length!==rows.length) return false;
+  const n=s=>normRule(s||'');
+  return rows.every((r,i)=>{
+    const x=srv[i]||{};
+    return Number(x.pos)===Number(r.pos) && n(x.part)===n(r.part)
+      && normSep(x.sep)===normSep(r.sep)
+      && n(x.cond)===n(r.cond) && n(x.excl)===n(r.excl)
+      && n(x.sepCond)===n(r.sepCond) && n(x.sepExcl)===n(r.sepExcl);
+  });
+}
+// После сохранения правил строки открытой карточки должны увидеть новые условия.
+function syncRulesToEditor(key){
+  const modal=$('#editModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  if (!key || !tplKey || key.toLowerCase()!==tplKey.toLowerCase()) return;
+  const rows=modelRowsFor(tplKey);
+  tplGroups=rows&&rows.length?groupModelRows(rows):[];
+  editRows.forEach(r=>{
+    const g=tplGroups.find(x=>x.pos===r.pos);
+    if (!g) return;
+    const v=g.variants.find(x=>(x.part||'').trim()===(r.part||'').trim() && normSep(x.sep)===normSep(r.sep))
+          || g.variants.find(x=>(x.part||'').trim()===(r.part||'').trim());
+    if (v){ r.cond=v.cond||''; r.excl=v.excl||''; r.sepCond=v.sepCond||''; r.sepExcl=v.sepExcl||''; }
+  });
+  renderTemplate();
+  renderRows();
+}
+async function saveRules(){
+  if (ruleBusy) return;
+  const key=ruleKeyNow();
+  if (!key){ alert('Укажите производителя и модель оборудования'); return; }
+  const rows=ruleRows.map(ruleClone).filter(r=>(r.part||'').trim());
+  if (!rows.length){ alert('Добавьте хотя бы одно значение части'); return; }
+  if (!rulesSupported){
+    setBanner('Развёрнута старая версия скрипта: сохранение правил включится после развёртывания новой версии Код.gs.','warn');
+    return;
+  }
+  ruleBusy=true;
+  $('#btnSaveRules').disabled=true;
+  $('#rSaveInfo').textContent='Отправляю в таблицу…';
+  try{ await postToSheet({action:'saveModel', model:key, rows}); }catch(e){}
+  let ok=false;
+  for (let i=0;i<8;i++){
+    await new Promise(res=>setTimeout(res,1500));
+    await refreshCards();
+    if (rulesMatch(key, rows)){ ok=true; break; }
+  }
+  ruleBusy=false;
+  $('#btnSaveRules').disabled=false;
+  if (ok){
+    $('#rSaveInfo').textContent='Сохранено в лист «'+key+'»';
+    syncRulesToEditor(key);
+    $('#rulesModal').classList.add('hidden');
+    setBanner('Правила модели «'+key+'» сохранены в Google Таблице.','');
+  } else {
+    $('#rSaveInfo').textContent='';
+    setBanner('Правила не подтвердились: проверьте, что развёрнута новая версия Код.gs, и повторите сохранение.','warn');
+  }
 }
 
 // ================= Редактор схемы =================
@@ -3453,6 +4029,22 @@ function init(){
   on('#btnAddExistingAdd','click',()=>{ useParts('add'); openPartPick(); });
   on('#btnAddPartX','click',()=>{ useParts('extra'); addRow(); });
   on('#btnAddExistingX','click',()=>{ useParts('extra'); openPartPick(); });
+  // Части и условия модели: значения и правила листа-шаблона
+  on('#btnModelRules','click',()=>openRules('main'));
+  on('#btnModelRulesAdd','click',()=>openRules('add'));
+  on('#btnModelRulesX','click',()=>openRules('extra'));
+  on('#btnRuleAddValue','click',()=>ruleAddRow(false));
+  on('#btnRuleAddPos','click',()=>ruleAddRow(true));
+  on('#btnSaveRules','click',saveRules);
+  on('#rRows','input',ruleInput);
+  on('#rRows','change',ruleInput);
+  on('#rRows','click',e=>{
+    const b=e.target.closest('.ri-del'); if (!b) return;
+    const item=b.closest('.rule-item');
+    if (item) ruleDelete(+item.dataset.ri);
+  });
+  on('#rManufacturer','change',rulesLoad);
+  on('#rModel','change',rulesLoad);
   on('#btnAddChoose','click',openAddPick);
   on('#btnAddClear','click',clearAddBlock);
   on('#addMarkPick','click',e=>{
@@ -3549,7 +4141,7 @@ function init(){
 init();
 window.__appOK = true;
 </script>
-<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v53</footer>
+<footer id="buildInfo" style="text-align:center;color:#68738a;font-size:12px;padding:12px 0">v54</footer>
 </body>
 </html>
 
